@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kodaikanal Trip Checklist - 6 Members</title>
+  <style>
+    :root {
+      --bg-image: url("./watermarked_img_17145036265704938551.png");
+      --bg-overlay-top: rgba(9, 21, 23, 0.62);
+      --bg-overlay-bottom: rgba(7, 15, 18, 0.84);
+      --glass: rgba(16, 31, 34, 0.72);
+      --glass-strong: rgba(22, 41, 45, 0.92);
+      --border: rgba(255, 255, 255, 0.16);
+      --text: #f4f8f7;
+      --muted: #bfd0cd;
+      --accent: #5eead4;
+      --accent-2: #38bdf8;
+      --warn: #fbbf24;
+      --danger: #fb7185;
+      --ok: #34d399;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text);
+      background-color: #091517;
+      background-image: linear-gradient(180deg, var(--bg-overlay-top) 0%, var(--bg-overlay-bottom) 100%), var(--bg-image);
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      padding: 24px 16px 56px;
+    }
+    .app { max-width: 980px; margin: 0 auto; }
+    .hero, .toolbar, .progress-wrap {
+      background: var(--glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+    }
+    .hero {
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      display: grid;
+      gap: 18px;
+    }
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: flex-start;
+    }
+    h1 { margin: 0 0 6px; font-size: clamp(1.45rem, 3vw, 2.1rem); letter-spacing: -0.02em; }
+    .subtitle { margin: 0; color: var(--muted); font-size: 0.95rem; line-height: 1.5; }
+    .pill {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      white-space: nowrap;
+    }
+    .pill strong { color: var(--accent); }
+    .status-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .status-card {
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+    .status-label {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .status-value { font-size: 1.02rem; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 auto; }
+    .dot.edit { background: var(--ok); box-shadow: 0 0 10px var(--ok); }
+    .dot.lock { background: var(--warn); box-shadow: 0 0 10px var(--warn); }
+    .toolbar {
+      margin-top: 18px;
+      border-radius: 20px;
+      padding: 18px;
+      display: grid;
+      gap: 14px;
+    }
+    .add-form {
+      display: grid;
+      grid-template-columns: 2fr 1fr auto;
+      gap: 10px;
+    }
+    @media (max-width: 760px) { .add-form { grid-template-columns: 1fr; } }
+    input, select, button {
+      font: inherit;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--glass-strong);
+      color: var(--text);
+      padding: 11px 13px;
+      outline: none;
+    }
+    input:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(94, 234, 212, 0.18);
+    }
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      transition: transform 0.12s ease, background 0.15s ease, opacity 0.15s ease;
+    }
+    button:hover:not(:disabled) { transform: translateY(-1px); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #062022;
+      border: none;
+      padding: 11px 18px;
+    }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 7px 12px;
+      font-size: 0.84rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-danger {
+      background: rgba(251, 113, 133, 0.16);
+      border-color: rgba(251, 113, 133, 0.4);
+      color: #fecdd3;
+      padding: 7px 10px;
+      font-size: 0.84rem;
+    }
+    .filters-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+    }
+    .progress-wrap {
+      margin-top: 16px;
+      border-radius: 16px;
+      padding: 14px 18px;
+    }
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+      color: var(--muted);
+    }
+    .progress-track {
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--ok));
+      transition: width 0.25s ease;
+    }
+    .list { margin-top: 16px; display: grid; gap: 10px; }
+    .item {
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .item.checked { border-color: rgba(52, 211, 153, 0.45); background: rgba(16, 42, 38, 0.76); }
+    .item-left { display: flex; align-items: center; gap: 12px; flex: 1 1 280px; }
+    .item-left input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--ok); cursor: pointer; }
+    .item-title { font-weight: 600; font-size: 1rem; }
+    .item.checked .item-title { text-decoration: line-through; color: var(--muted); }
+    .item-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+    .tag {
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--muted);
+    }
+    .item-actions { display: flex; gap: 8px; }
+    .empty {
+      text-align: center;
+      padding: 44px 20px;
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px dashed var(--border);
+      border-radius: 20px;
+      color: var(--muted);
+    }
+    .banner-note { font-size: 0.86rem; color: var(--warn); margin: 0; }
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+    .controls-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .controls-group select { padding: 6px 10px; font-size: 0.84rem; }
+    .bg-status { font-size: 0.78rem; color: var(--accent); }
+    .sr-file { display: none; }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="hero">
+      <div class="hero-top">
+        <div>
+          <h1>Chennai to Kodaikanal Checklist</h1>
+          <p class="subtitle">
+            Night bus from Chennai (Feb 12) - Early morning arrival - Sat-Sun stay.
+            Starts empty so your group adds every mandatory item.
+          </p>
+        </div>
+        <span class="pill"><strong>6</strong> Members</span>
+      </div>
+      <div class="status-bar">
+        <div class="status-card">
+          <div class="status-label">Trip Target Date</div>
+          <div class="status-value" id="tripDateLabel">Feb 12, 2027 (21:00)</div>
+        </div>
+        <div class="status-card">
+          <div class="status-label">Edit Cutoff (2 Days Prior)</div>
+          <div class="status-value" id="cutoffLabel">Feb 10, 2027 (21:00)</div>
+        </div>
+        <div class="status-card">
+          <div class="status-label">Current Mode</div>
+          <div class="status-value" id="modeLabel"><span class="dot edit"></span> Loading...</div>
+        </div>
+      </div>
+      <div class="controls-row">
+        <div class="controls-group">
+          <span>Test phase:</span>
+          <select id="dateSimSelect" aria-label="Simulate current date">
+            <option value="real">Use Real Clock</option>
+            <option value="before">Simulate Before Cutoff (Edit ON, Check OFF)</option>
+            <option value="after">Simulate After Cutoff (Edit OFF, Check ON)</option>
+          </select>
+          <button class="btn-ghost" id="clearAllBtn" type="button">Clear Storage</button>
+        </div>
+        <div class="controls-group">
+          <label class="btn-ghost" for="bgFileInput">Set Background Image</label>
+          <input class="sr-file" id="bgFileInput" type="file" accept="image/*" />
+          <button class="btn-ghost" id="resetBgBtn" type="button">Reset BG</button>
+          <span class="bg-status" id="bgStatus">Default: watermarked_img_17145036265704938551.png</span>
+        </div>
+      </div>
+    </section>
+    <section class="toolbar">
+      <p class="banner-note" id="phaseBanner"></p>
+      <form class="add-form" id="addForm">
+        <input class="item-input" id="itemInput" type="text"
+          placeholder="Add a mandatory item (e.g., Thermal wear, ID cards, Power bank)..."
+          required />
+        <select id="categorySelect" aria-label="Category">
+          <option value="Essentials">Essentials</option>
+          <option value="Clothing">Clothing</option>
+          <option value="Medical &amp; Care">Medical &amp; Care</option>
+          <option value="Bus &amp; Stay">Bus &amp; Stay</option>
+        </select>
+        <button class="btn-primary" id="addBtn" type="submit">Add Item</button>
+      </form>
+      <div class="filters-row">
+        <span class="subtitle">Shared 6-member list</span>
+        <span id="countSummary" class="subtitle">0 items</span>
+      </div>
+    </section>
+    <section class="progress-wrap">
+      <div class="progress-meta">
+        <span>Packing Check Progress</span>
+        <span id="progressText">0 / 0 checked (0%)</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    </section>
+    <section class="list" id="checklistContainer"></section>
+  </main>
+  <script>
+    (function () {
+      const STORAGE_KEY = "kodai_trip_checklist_v1";
+      const BG_STORAGE_KEY = "kodai_trip_bg_v1";
+      const DEFAULT_BG_PATH = "./watermarked_img_17145036265704938551.png";
+      const TWO_DAYS_MS = 2 * 24 * 60 * 60 * 1000;
+
+      function getTripDepartureDate(now) {
+        const year = now.getFullYear();
+        let candidate = new Date(year, 1, 12, 21, 0, 0, 0);
+        if (now > new Date(year, 1, 14, 23, 59, 59, 999)) {
+          candidate = new Date(year + 1, 1, 12, 21, 0, 0, 0);
+        }
+        return candidate;
+      }
+
+      let state = { items: [], simMode: "real" };
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (saved && Array.isArray(saved.items)) state.items = saved.items;
+      } catch (_) {}
+
+      const els = {
+        tripDateLabel: document.getElementById("tripDateLabel"),
+        cutoffLabel: document.getElementById("cutoffLabel"),
+        modeLabel: document.getElementById("modeLabel"),
+        phaseBanner: document.getElementById("phaseBanner"),
+        addForm: document.getElementById("addForm"),
+        itemInput: document.getElementById("itemInput"),
+        categorySelect: document.getElementById("categorySelect"),
+        addBtn: document.getElementById("addBtn"),
+        countSummary: document.getElementById("countSummary"),
+        progressText: document.getElementById("progressText"),
+        progressFill: document.getElementById("progressFill"),
+        container: document.getElementById("checklistContainer"),
+        dateSimSelect: document.getElementById("dateSimSelect"),
+        clearAllBtn: document.getElementById("clearAllBtn"),
+        bgFileInput: document.getElementById("bgFileInput"),
+        resetBgBtn: document.getElementById("resetBgBtn"),
+        bgStatus: document.getElementById("bgStatus")
+      };
+
+      function applyBackground(dataUrlOrPath, label) {
+        document.documentElement.style.setProperty("--bg-image", `url("${dataUrlOrPath}")`);
+        els.bgStatus.textContent = label;
+      }
+      function initBackground() {
+        try {
+          const savedBg = localStorage.getItem(BG_STORAGE_KEY);
+          if (savedBg) {
+            const parsed = JSON.parse(savedBg);
+            if (parsed && parsed.src) {
+              applyBackground(parsed.src, `Custom: ${parsed.name || "Uploaded image"}`);
+              return;
+            }
+          }
+        } catch (_) {}
+        applyBackground(DEFAULT_BG_PATH, "Default: watermarked_img_17145036265704938551.png");
+      }
+
+      els.bgFileInput.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const result = String(reader.result || "");
+          applyBackground(result, `Custom: ${file.name}`);
+          try {
+            localStorage.setItem(BG_STORAGE_KEY, JSON.stringify({ name: file.name, src: result }));
+          } catch (_) {
+            els.bgStatus.textContent = `Active (session only, file too large for storage): ${file.name}`;
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+      els.resetBgBtn.addEventListener("click", () => {
+        localStorage.removeItem(BG_STORAGE_KEY);
+        els.bgFileInput.value = "";
+        applyBackground(DEFAULT_BG_PATH, "Default: watermarked_img_17145036265704938551.png");
+      });
+
+      function getEffectiveNow() {
+        const realNow = new Date();
+        const tripDate = getTripDepartureDate(realNow);
+        const cutoffDate = new Date(tripDate.getTime() - TWO_DAYS_MS);
+        if (state.simMode === "before") {
+          return { now: new Date(cutoffDate.getTime() - 6 * 3600 * 1000), tripDate, cutoffDate };
+        }
+        if (state.simMode === "after") {
+          return { now: new Date(cutoffDate.getTime() + 2 * 3600 * 1000), tripDate, cutoffDate };
+        }
+        return { now: realNow, tripDate, cutoffDate };
+      }
+      function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify({ items: state.items })); }
+      function formatDate(d) {
+        return d.toLocaleString(undefined, {
+          month: "short", day: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit"
+        });
+      }
+
+      function render() {
+        const { now, tripDate, cutoffDate } = getEffectiveNow();
+        const isEditLocked = now >= cutoffDate;
+        const canCheckItems = isEditLocked;
+        els.tripDateLabel.textContent = formatDate(tripDate);
+        els.cutoffLabel.textContent = formatDate(cutoffDate);
+        if (!isEditLocked) {
+          els.modeLabel.innerHTML = `<span class="dot edit"></span> Editing Open (Check-offs Locked)`;
+          els.phaseBanner.style.color = "var(--accent)";
+          els.phaseBanner.textContent = "Edit Phase: Add, edit, or remove checklist items now. Item checking unlocks once 2 days before departure remain.";
+        } else {
+          els.modeLabel.innerHTML = `<span class="dot lock"></span> Editing Locked (Check-offs Active)`;
+          els.phaseBanner.style.color = "var(--warn)";
+          els.phaseBanner.textContent = "Cutoff Passed: Checklist editing/adding/deleting is locked. Check off items as you pack.";
+        }
+        els.itemInput.disabled = isEditLocked;
+        els.categorySelect.disabled = isEditLocked;
+        els.addBtn.disabled = isEditLocked;
+
+        const total = state.items.length;
+        const checkedCount = state.items.filter((it) => it.checked).length;
+        const pct = total === 0 ? 0 : Math.round((checkedCount / total) * 100);
+        els.progressText.textContent = `${checkedCount} / ${total} checked (${pct}%)`;
+        els.progressFill.style.width = `${pct}%`;
+        els.countSummary.textContent = `${total} total`;
+        if (total === 0) {
+          els.container.innerHTML = `<div class="empty">${isEditLocked
+            ? "No checklist items were added before the 2-day cutoff."
+            : "Checklist is empty. Add your first mandatory item above for the 6-member Kodaikanal trip."}</div>`;
+          return;
+        }
+        els.container.innerHTML = "";
+        state.items.forEach((item) => {
+          const card = document.createElement("article");
+          card.className = `item ${item.checked ? "checked" : ""}`;
+          const left = document.createElement("div");
+          left.className = "item-left";
+          const checkbox = document.createElement("input");
+          checkbox.type = "checkbox";
+          checkbox.checked = Boolean(item.checked);
+          checkbox.disabled = !canCheckItems;
+          checkbox.title = canCheckItems ? "Check off item" : "Check-offs unlock 2 days before departure";
+          checkbox.addEventListener("change", () => {
+            if (!canCheckItems) return;
+            item.checked = checkbox.checked;
+            save();
+            render();
+          });
+          const textWrap = document.createElement("div");
+          const title = document.createElement("div");
+          title.className = "item-title";
+          title.textContent = item.title;
+          const meta = document.createElement("div");
+          meta.className = "item-meta";
+          meta.innerHTML = `<span class="tag">${item.category}</span>`;
+          textWrap.append(title, meta);
+          left.append(checkbox, textWrap);
+
+          const actions = document.createElement("div");
+          actions.className = "item-actions";
+          const editBtn = document.createElement("button");
+          editBtn.className = "btn-ghost";
+          editBtn.type = "button";
+          editBtn.textContent = "Edit";
+          editBtn.disabled = isEditLocked;
+          editBtn.addEventListener("click", () => {
+            if (isEditLocked) return;
+            const nextTitle = prompt("Update item title:", item.title);
+            if (nextTitle && nextTitle.trim()) {
+              item.title = nextTitle.trim();
+              save();
+              render();
+            }
+          });
+          const delBtn = document.createElement("button");
+          delBtn.className = "btn-danger";
+          delBtn.type = "button";
+          delBtn.textContent = "Delete";
+          delBtn.disabled = isEditLocked;
+          delBtn.addEventListener("click", () => {
+            if (isEditLocked) return;
+            state.items = state.items.filter((x) => x.id !== item.id);
+            save();
+            render();
+          });
+          actions.append(editBtn, delBtn);
+          card.append(left, actions);
+          els.container.appendChild(card);
+        });
+      }
+
+      els.addForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const { now, cutoffDate } = getEffectiveNow();
+        if (now >= cutoffDate) return;
+        const title = els.itemInput.value.trim();
+        if (!title) return;
+        state.items.unshift({
+          id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          title,
+          category: els.categorySelect.value,
+          checked: false
+        });
+        els.itemInput.value = "";
+        save();
+        render();
+      });
+      els.dateSimSelect.addEventListener("change", () => {
+        state.simMode = els.dateSimSelect.value;
+        render();
+      });
+      els.clearAllBtn.addEventListener("click", () => {
+        const { now, cutoffDate } = getEffectiveNow();
+        if (now >= cutoffDate) {
+          alert("Cannot clear items after the 2-day edit cutoff.");
+          return;
+        }
+        state.items = [];
+        save();
+        render();
+      });
+      initBackground();
+      render();
+    })();
+  </script>
+</body>
+</html>
